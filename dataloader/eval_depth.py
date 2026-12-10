@@ -27,7 +27,7 @@ from typing import Union, List
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torch.utils.data import Dataset
 
 
@@ -407,7 +407,8 @@ class WildImagesDataset(Dataset):
 
     def __getitem__(self, idx: int) -> dict:
         image_path = self.image_paths[idx]
-        image_pil = Image.open(image_path).convert("RGB")
+        # Phone photos often store sideways pixels plus an EXIF rotation; apply it so the model sees the scene upright.
+        image_pil = ImageOps.exif_transpose(Image.open(image_path)).convert("RGB")
 
         # Resize shortest side
         if self.resize_height is not None:
